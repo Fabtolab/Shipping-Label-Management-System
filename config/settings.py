@@ -18,7 +18,7 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
-# Code
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -27,12 +27,13 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = 'django-insecure-r_citro2tcz8)#2rd4%g#t^d2jql%c34o1brx0_d!_lmnun6vd'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
     "192.168.31.76",
+    'shipping-label-management-system.vercel.app',
 ]
 
 # Application definition
@@ -135,3 +136,6 @@ MAILERS = {
     },
 }
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+CSRF_TRUSTED_ORIGINS = [
+    'https://shipping-label-management-system.vercel.app',
+]
