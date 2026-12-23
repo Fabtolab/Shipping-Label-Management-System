@@ -7,11 +7,12 @@ load_dotenv()
 
 def get_opencart_connection():
     connection = mysql.connector.connect(
-        host=os.getenv("OPENCART_DB_HOST"),
-        port=os.getenv("OPENCART_DB_PORT", "3306"),
-        user=os.getenv("OPENCART_DB_USER"),
-        password=os.getenv("OPENCART_DB_PASSWORD"),
-        database=os.getenv("OPENCART_DB_NAME"),
+        host=os.environ["OPENCART_DB_HOST"],
+        port=int(os.getenv("OPENCART_DB_PORT", "3306")),
+        user=os.environ["OPENCART_DB_USER"],
+        password=os.environ["OPENCART_DB_PASSWORD"],
+        database=os.environ["OPENCART_DB_NAME"],
+        connection_timeout=10,
     )
 
     return connection
