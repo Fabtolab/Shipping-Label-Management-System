@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fab.to.Lab Shipping Label Management System</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .input-row span {
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            background: #222;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #444;
+        }
+
+        .print-button {
+            background: #146c43;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            color: #b00020;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .success {
+            color: #146c43;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .labels-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .shipping-label {
+            border: 1.5px solid #000;
+            padding: 15px;
+            background: white;
+            color: black;
+            min-height: 250px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: black;
+        }
+
+        .from-section {
+            border-bottom: 1px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .to-section {
+            border-bottom: 1px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .customer-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: black;
+        }
+
+        .awb {
+            font-weight: bold;
+            font-size: 15px;
+            color: black;
+        }
+
+
+        /* =====================================================
+           PRINT SETTINGS
+           ===================================================== */
+
+        @media print {
+
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html,
+            body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 0;
+                background: white;
+                color: black;
+            }
+
+            body {
+                overflow: hidden;
+            }
+
+            .container {
+                width: 210mm;
+                height: 297mm;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            h1,
+            .input-card,
+            .success,
+            .print-button,
+            #message {
+                display: none !important;
+            }
+
+
+            /* =================================================
+               6 LABELS ON A4
+               ================================================= */
+
+            .labels-container {
+
+                width: 198mm;
+                height: 289mm;
+
+                display: grid;
+
+                grid-template-columns:
+                    96mm 96mm;
+
+                grid-template-rows:
+                    92.5mm
+                    92.5mm
+                    92.5mm;
+
+                column-gap: 6mm;
+                row-gap: 5.5mm;
+
+                margin: 4mm auto;
+
+                padding: 0;
+
+                background: white;
+            }
+
+
+            /* =================================================
+               INDIVIDUAL SHIPPING LABEL
+               ================================================= */
+
+            .shipping-label {
+
+                width: 96mm;
+                height: 92.5mm;
+
+                box-sizing: border-box;
+
+                margin: 0;
+
+                padding: 4mm;
+
+                border: 2px solid #000;
+
+                border-radius: 3mm;
+
+                background: #fff;
+
+                color: #000;
+
+                overflow: hidden;
+
+                font-family:
+                    Arial,
+                    Helvetica,
+                    sans-serif;
+
+                font-size: 11.5px;
+
+                line-height: 1.18;
+
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+
+            /* =================================================
+               SECTION TITLE
+               ================================================= */
+
+            .section-title {
+
+                font-size: 13px;
+
+                font-weight: bold;
+
+                color: #000;
+
+                margin-bottom: 1mm;
+            }
+
+
+            /* =================================================
+               TO SECTION
+               ================================================= */
+
+            .to-section {
+
+                border-bottom: 1px solid #000;
+
+                padding-bottom: 1.5mm;
+
+                margin-bottom: 1.5mm;
+            }
+
+
+            /* =================================================
+               CUSTOMER NAME
+               ================================================= */
+
+            .customer-name {
+
+                font-size: 14px;
+
+                font-weight: bold;
+
+                color: #000;
+
+                margin-bottom: 0.5mm;
+            }
+
+
+            /* =================================================
+               FROM SECTION
+               ================================================= */
+
+            .from-section {
+
+                border-bottom: 1px solid #000;
+
+                padding-bottom: 1.5mm;
+
+                margin-bottom: 1.5mm;
+            }
+
+
+            .from-section strong {
+
+                font-size: 13px;
+
+                color: #000;
+            }
+
+
+            /* =================================================
+               AWB
+               ================================================= */
+
+            .awb {
+
+                font-size: 13px;
+
+                font-weight: bold;
+
+                color: #000;
+
+                margin-top: 1mm;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <h1>
+        Fab.to.Lab Shipping Label Management System
+    </h1>
+
+
+    <!-- =====================================================
+         INPUT SECTION
+         ===================================================== -->
+
+    <div class="card input-card">
+
+        <h2>
+            Create Shipping Labels
+        </h2>
+
+        <p>
+            Enter up to 6 Order Numbers and their corresponding
+            AWB numbers.
+        </p>
+
+
+        <!-- Order 1 -->
+
+        <div class="input-row">
+
+            <span>1</span>
+
+            <input
+                id="order1"
+                placeholder="Order Number"
+            >
+
+            <input
+                id="awb1"
+                placeholder="AWB Number"
+            >
+
+        </div>
+
+
+        <!-- Order 2 -->
+
+        <div class="input-row">
+
+            <span>2</span>
+
+            <input
+                id="order2"
+                placeholder="Order Number"
+            >
+
+            <input
+                id="awb2"
+                placeholder="AWB Number"
+            >
+
+        </div>
+
+
+        <!-- Order 3 -->
+
+        <div class="input-row">
+
+            <span>3</span>
+
+            <input
+                id="order3"
+                placeholder="Order Number"
+            >
+
+            <input
+                id="awb3"
+                placeholder="AWB Number"
+            >
+
+        </div>
+
+
+        <!-- Order 4 -->
+
+        <div class="input-row">
+
+            <span>4</span>
+
+            <input
+                id="order4"
+                placeholder="Order Number"
+            >
+
+            <input
+                id="awb4"
+                placeholder="AWB Number"
+            >
+
+        </div>
+
+
+        <!-- Order 5 -->
+
+        <div class="input-row">
+
+            <span>5</span>
+
+            <input
+                id="order5"
+                placeholder="Order Number"
+            >
+
+            <input
+                id="awb5"
+                placeholder="AWB Number"
+            >
+
+        </div>
+
+
+        <!-- Order 6 -->
+
+        <div class="input-row">
+
+            <span>6</span>
+
+            <input
+                id="order6"
+                placeholder="Order Number"
+            >
+
+            <input
+                id="awb6"
+                placeholder="AWB Number"
+            >
+
+        </div>
+
+
+        <button onclick="generateLabels()">
+            Generate Labels
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         MESSAGE
+         ===================================================== -->
+
+    <div id="message"></div>
+
+
+    <!-- =====================================================
+         PRINT BUTTON
+         ===================================================== -->
+
+    <button
+        id="printButton"
+        class="print-button"
+        onclick="window.print()"
+        style="display:none;"
+    >
+        Print / Save as PDF
+    </button>
+
+
+    <!-- =====================================================
+         GENERATED LABELS
+         ===================================================== -->
+
+    <div
+        id="labelsContainer"
+        class="labels-container"
+    ></div>
+
+
+</div>
+
+
+<script>
+
+
+/* =========================================================
+   GENERATE SHIPPING LABELS
+   ========================================================= */
+
+async function generateLabels() {
+
+
+    const orders = [];
+
+
+    /* Collect up to 6 orders */
+
+    for (let i = 1; i <= 6; i++) {
+
+
+        const orderNumber =
+            document
+                .getElementById("order" + i)
+                .value
+                .trim();
+
+
+        const awbNumber =
+            document
+                .getElementById("awb" + i)
+                .value
+                .trim();
+
+
+        /*
+         * Ignore completely empty rows.
+         */
+
+        if (!orderNumber && !awbNumber) {
+            continue;
+        }
+
+
+        orders.push({
+
+            order_number: orderNumber,
+
+            awb_number: awbNumber
+
+        });
+
+    }
+
+
+    const message =
+        document.getElementById("message");
+
+
+    const container =
+        document.getElementById("labelsContainer");
+
+
+    /*
+     * Check whether at least one order
+     * has been entered.
+     */
+
+    if (orders.length === 0) {
+
+        message.innerHTML =
+            '<p class="error">' +
+            'Please enter at least one order.' +
+            '</p>';
+
+        return;
+    }
+
+
+    /*
+     * Show loading message.
+     */
+
+    message.innerHTML =
+        "Fetching orders from OpenCart...";
+
+
+    /*
+     * Clear previous labels.
+     */
+
+    container.innerHTML = "";
+
+
+    try {
+
+
+        /*
+         * Send all orders to Django.
+         */
+
+        const response =
+            await fetch(
+                "/api/labels/",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        orders: orders
+
+                    })
+                }
+            );
+
+
+        /*
+         * Convert response to JSON.
+         */
+
+        const data =
+            await response.json();
+
+
+        /*
+         * Handle API errors.
+         */
+
+        if (!response.ok) {
+
+            let errorText = "";
+
+
+            if (data.errors) {
+
+                errorText =
+                    data.errors.join("<br>");
+
+            }
+
+            else {
+
+                errorText =
+                    data.error ||
+                    "Something went wrong.";
+
+            }
+
+
+            message.innerHTML =
+                `<p class="error">
+                    ${errorText}
+                </p>`;
+
+            return;
+        }
+
+
+        /*
+         * Show success message.
+         */
+
+        message.innerHTML =
+            `<p class="success">
+                ${data.message}
+            </p>`;
+
+
+        /*
+         * Show print button.
+         */
+
+        document
+            .getElementById("printButton")
+            .style.display = "inline-block";
+
+
+        /*
+         * Create each shipping label.
+         */
+
+        data.labels.forEach(label => {
+
+
+            const labelElement =
+                document.createElement("div");
+
+
+            labelElement.className =
+                "shipping-label";
+
+
+            /*
+             * =================================================
+             * BUILD LABEL
+             *
+             * TO IS NOW AT THE TOP
+             * FROM IS BELOW TO
+             * =================================================
+             */
+
+            labelElement.innerHTML = `
+
+
+                <!-- =========================
+                     TO / SHIPPING ADDRESS
+                     ========================= -->
+
+                <div class="to-section">
+
+                    <div class="section-title">
+                        TO
+                    </div>
+
+                    <div class="customer-name">
+                        ${label.customer_name}
+                    </div>
+
+                    ${label.address.replace(
+                        /\n/g,
+                        "<br>"
+                    )}
+
+                    <br>
+
+                    ${label.city}
+                    -
+                    ${label.postcode}
+
+                    <br>
+
+                    ${label.state},
+                    ${label.country}
+
+                    <br>
+
+                    Phone:
+                    ${label.phone}
+
+                    <br>
+
+                    Email:
+                    ${label.email}
+
+                </div>
+
+
+                <!-- =========================
+                     FROM
+                     ========================= -->
+
+                <div class="from-section">
+
+                    <div class="section-title">
+                        FROM
+                    </div>
+
+                    <strong>
+                        Fab.to.Lab
+                    </strong>
+
+                    <br>
+
+                    192/24, 2nd Floor,
+
+                    <br>
+
+                    Dommasandra, Sarjapur Road,
+
+                    <br>
+
+                    Bangalore - 562125,
+
+                    <br>
+
+                    Karnataka, India
+
+                    <br>
+
+                    Phone:
+                    +918050032228 /
+                    8050032229
+
+                    <br>
+
+                    sales@fabtolab.com
+
+                </div>
+
+
+                <!-- =========================
+                     AWB
+                     ========================= -->
+
+                <div class="awb">
+
+                    AWB:
+                    ${label.awb_number}
+
+                </div>
+
+
+            `;
+
+
+            /*
+             * Add label to page.
+             */
+
+            container.appendChild(
+                labelElement
+            );
+
+        });
+
+    }
+
+
+    catch (error) {
+
+        message.innerHTML =
+            '<p class="error">' +
+            'Unable to connect to the server.' +
+            '</p>';
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
