@@ -18,7 +18,7 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
-
+# Code
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -34,7 +34,6 @@ ALLOWED_HOSTS = [
     "localhost",
     "192.168.31.76",
 ]
-
 
 # Application definition
 
